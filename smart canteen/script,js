@@ -1,0 +1,36 @@
+let order = [];
+let total = 0;
+
+function addItem(name,price){
+order.push({name,price});
+total += price;
+
+localStorage.setItem("order",JSON.stringify(order));
+localStorage.setItem("total",total);
+}
+
+function showOrder(){
+let data = JSON.parse(localStorage.getItem("order"));
+let total = localStorage.getItem("total");
+
+let list = "";
+
+data.forEach(item=>{
+list += item.name + " - ₹" + item.price + "<br>";
+});
+
+document.getElementById("orderList").innerHTML = list;
+document.getElementById("total").innerHTML = "Total: ₹"+total;
+}
+
+function generateBill(){
+let total = localStorage.getItem("total");
+
+document.getElementById("bill").innerHTML =
+"Total Amount: ₹"+total;
+
+let token = Math.floor(Math.random()*1000);
+
+document.getElementById("token").innerHTML =
+"Your Token Number: "+token;
+}

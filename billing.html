@@ -1,0 +1,154 @@
+<html id="billing_code">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Billing</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+}
+
+.container{
+width:450px;
+background:rgba(255,255,255,0.08);
+padding:30px;
+border-radius:12px;
+}
+
+.order-item{
+display:flex;
+justify-content:space-between;
+margin-bottom:8px;
+}
+
+button{
+padding:6px 12px;
+border:none;
+border-radius:12px;
+background:#ff5e62;
+color:white;
+cursor:pointer;
+margin-top:8px;
+}
+
+.total{
+margin-top:10px;
+color:#ff9966;
+}
+
+.summary{
+margin-top:15px;
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Billing</h2>
+
+<div id="orderList"></div>
+
+<div id="totalAmount" class="total"></div>
+
+<div id="billNumber"></div>
+
+<button onclick="goBack()">Back to Menu</button>
+<button onclick="showSummary()">Show Summary</button>
+<button onclick="window.print()">Print Bill</button>
+
+<div id="summary" class="summary"></div>
+
+</div>
+
+<script>
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+function loadBill(){
+
+let list=document.getElementById("orderList");
+list.innerHTML="";
+
+let total=0;
+
+cart.forEach((item,index)=>{
+
+let row=document.createElement("div");
+row.className="order-item";
+
+row.innerHTML=`
+${item.name} ₹${item.price}
+<button onclick="removeItem(${index})">Remove</button>
+`;
+
+list.appendChild(row);
+
+total+=item.price;
+
+});
+
+document.getElementById("totalAmount").innerText="Total ₹"+total;
+
+let bill=Math.floor(100000+Math.random()*900000);
+
+document.getElementById("billNumber").innerText="Bill No: "+bill;
+
+}
+
+function removeItem(index){
+
+cart.splice(index,1);
+
+localStorage.setItem("cart",JSON.stringify(cart));
+
+loadBill();
+
+}
+
+function goBack(){
+
+window.location.href="menu.html";
+
+}
+
+function showSummary(){
+
+let summary=document.getElementById("summary");
+
+let total=0;
+
+summary.innerHTML="<h3>Summary</h3>";
+
+cart.forEach(item=>{
+summary.innerHTML+=item.name+" ₹"+item.price+"<br>";
+total+=item.price;
+});
+
+summary.innerHTML+="<hr>Total ₹"+total;
+
+summary.style.display="block";
+
+}
+
+loadBill();
+
+</script>
+
+</body>
+</html>

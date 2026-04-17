@@ -1,0 +1,288 @@
+<html id="menu_code">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Menu</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+height:100vh;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+display:flex;
+}
+
+.sidebar{
+width:200px;
+background:rgba(255,255,255,0.05);
+padding:20px;
+}
+
+.menu-option{
+padding:12px;
+margin-bottom:12px;
+border-radius:8px;
+background:rgba(255,255,255,0.1);
+cursor:pointer;
+text-align:center;
+}
+
+.menu-option:hover{
+background:#ff5e62;
+}
+
+.content{
+flex:1;
+padding:20px;
+}
+
+.items{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:15px;
+}
+
+.item-card{
+background:rgba(255,255,255,0.1);
+padding:10px;
+border-radius:10px;
+text-align:center;
+}
+
+.item-card img{
+width:100%;
+height:120px;
+object-fit:cover;
+border-radius:8px;
+}
+
+button{
+padding:6px 12px;
+border:none;
+border-radius:15px;
+background:#ff5e62;
+color:white;
+cursor:pointer;
+}
+
+.added{
+background:#2ecc71;
+}
+
+.cart{
+width:250px;
+background:rgba(255,255,255,0.05);
+padding:20px;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin-bottom:5px;
+}
+
+.cart-total{
+margin-top:10px;
+color:#ff9966;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="menu-option" onclick="showMenu('burger')">🍔 Burgers</div>
+<div class="menu-option" onclick="showMenu('pizza')">🍕 Pizza</div>
+<div class="menu-option" onclick="showMenu('dosa')">🍕 Dosa</div>
+<div class="menu-option" onclick="showMenu('rice')">🍚 Rice</div>
+<div class="menu-option" onclick="showMenu('snacks')">🍟Snacks</div>
+<div class="menu-option" onclick="showMenu('drinks')">🥤 Drinks</div>
+<div class="menu-option" onclick="showMenu('icecream')">🍦 Icecreams</div>
+
+</div>
+
+<div class="content">
+
+<h2>Menu</h2>
+
+<div id="itemsContainer" class="items"></div>
+
+</div>
+
+<div class="cart">
+
+<h3>Cart</h3>
+
+<div id="cartItems"></div>
+
+<div id="cartTotal" class="cart-total">Total ₹0</div>
+
+<button onclick="goToBilling()">Proceed to Billing</button>
+
+</div>
+
+<script>
+const supabaseUrl = "https://jnrcwlprzavziuvryult.supabase.co"
+const supabaseKey = "sb_publishable_aL4jxz-79CQozVrcqEllQQ_E2kvp2sc"
+
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey)
+
+const menuData={
+
+burger:[
+{name:"Classic Burger",price:100,img:"https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg"},
+{name:"Cheese Burger",price:110,img:"https://images.pexels.com/photos/11062006/pexels-photo-11062006.jpeg"},
+{name:"Veg Burger",price:90,img:"https://www.vegrecipesofindia.com/wp-content/uploads/2020/12/burger-recipe-1.jpg"},
+{name:"Aloo Tikki Burger",price:100,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRip3yK55pCqgfzskSLERlbcOQdf212McXkCw&s"}
+],
+
+pizza:[
+{name:"Margherita Pizza",price:180,img:"https://cdn.uengage.io/uploads/5/image-342266-1715596630.png"},
+{name:"Farmhouse Pizza",price:190,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMPOFZrwoPzAoYjxA-EkxbryKgJHW7CxyZ7g&s"},
+{name:"Corn and Cheese Pizza",price:170,img:"https://recipes.timesofindia.com/thumb/59863239.cms?width=1200&height=900"},
+{name:"Mushroom Pizza",price:150,img:"https://www.savingdessert.com/wp-content/uploads/2024/05/Mushroom-Pizza-13.jpg"}
+],
+
+dosa:[
+{name:"Plain Dosa",price:70,img:"https://vegecravings.com/wp-content/uploads/2024/07/Dosa-Recipe-Step-By-Step-Instructions-scaled.jpg"},
+{name:"Masala Dosa",price:90,img:"https://aroundtheyum.com/wp-content/uploads/2025/06/masala-dosa-recipe-.jpg"},
+{name:"Cheese Dosa",price:110,img:"https://i.pinimg.com/736x/d3/8a/5e/d38a5ec92123497deab1b8ade573f50a.jpg"},
+{name:"Set Dosa",price:90,img:"https://www.indianhealthyrecipes.com/wp-content/uploads/2014/12/set-dosa-recipe-1-500x500.jpg"}
+],
+
+rice:[
+{name:"Veg Fried Rice",price:70,img:"https://www.whiskaffair.com/wp-content/uploads/2018/11/Vegetable-Fried-Rice-2-3.jpg"},
+{name:"Jeera Rice",price:90,img:"https://lentillovingfamily.com/wp-content/uploads/2025/08/jeera-rice-1-500x500.jpg"},
+{name:"Curd Rice",price:80,img:"https://www.indianveggiedelight.com/wp-content/uploads/2022/08/curd-rice-featured.jpg"},
+{name:"Veg Biriyani",price:110,img:"https://www.cookingcarnival.com/wp-content/uploads/2025/09/Vegetable-Dum-Biryani-5.jpg"}
+],
+
+
+snacks:[
+{name:"French Fries",price:90,img:"https://www.awesomecuisine.com/wp-content/uploads/2009/05/french-fries.jpg"},
+{name:"Onion Rings",price:80,img:"https://sweetsimplevegan.com/wp-content/uploads/2022/03/close_up_Vegan_beer_battered_crispy_onion_rings_sweet_simple_vegan_2.jpg"},
+{name:"Samosa",price:20,img:"https://img-cdn.publive.online/fit-in/1200x675/sanjeev-kapoor/media/post_banners/c78dadf87df1a0d0a08bcb3e9f2267997ed90e6d27e8e8fdc924bac6c2ec3694.JPG"},
+{name:"Cutlet",price:50,img:"https://www.maggi.lk/sites/default/files/styles/home_stage_944_531/public/srh_recipes/0c347e63d45f6d351e076ace192082b9.jpg?h=4f5b30f1&itok=X61c5EE5"}
+],
+
+drinks:[
+{name:"Musk Melon juice",price:90,img:"https://www.bigbasket.com/media/uploads/recipe/w-l/1817_1_1.jpg"},
+{name:"Lemon Juice",price:40,img:"https://steviala.com/wp-content/uploads/2020/04/lime.jpg"},
+{name:"Pineapple Juice",price:60,img:"https://5.imimg.com/data5/LT/XB/MY-28787720/pineapple-drink-500x500.jpg"},
+{name:"Orange Juice",price:60,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2bIw4asa-RoIdb82YxQ8E_Xo_MCf5BPPh_Q&s"}
+],
+
+
+icecream:[
+{name:"Vanilla Ice Cream",price:60,img:"https://delightfuladventures.com/wp-content/uploads/2024/09/vegan-vanilla-ice-cream-recipe.jpg"},
+{name:"Chocolate Ice Cream",price:70,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKACTxrL60VikLU4zdbwmwon2RjO7tW6DqTw&s"},
+{name:"Strawberry Ice Cream",price:65,img:"https://thecookingfoodie.com/wp-content/uploads/2025/04/IMG_8912-2-1-500x500.jpg"},
+{name:"Mango Ice Cream",price:65,img:"https://i0.wp.com/s.lightorangebean.com/media/20240914141651/Easy-Mango-Coconut-Ice-Cream_done.png?resize=480%2C270&quality=80&ssl=1"}
+]
+
+
+};
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+function showMenu(category){
+
+let container=document.getElementById("itemsContainer");
+container.innerHTML="";
+
+menuData[category].forEach(item=>{
+
+let card=document.createElement("div");
+card.className="item-card";
+
+card.innerHTML=`
+<img src="${item.img}">
+<h4>${item.name}</h4>
+<p>₹${item.price}</p>
+<button onclick="addToCart('${item.name}',${item.price},this)">Add to Order</button>
+`;
+
+container.appendChild(card);
+
+});
+
+}
+
+function addToCart(name,price,btn){
+
+cart.push({name,price});
+
+localStorage.setItem("cart",JSON.stringify(cart));
+
+btn.innerText="Added ✓";
+btn.classList.add("added");
+
+updateCart();
+
+}
+
+function updateCart(){
+
+let list=document.getElementById("cartItems");
+list.innerHTML="";
+
+let total=0;
+
+cart.forEach(item=>{
+
+let div=document.createElement("div");
+div.className="cart-item";
+
+div.innerHTML=`${item.name}<span>₹${item.price}</span>`;
+
+list.appendChild(div);
+
+total+=item.price;
+
+});
+
+document.getElementById("cartTotal").innerText="Total ₹"+total;
+
+}
+
+async function goToBilling(){
+
+let total = cart.reduce((sum,item)=>sum + item.price,0)
+
+const { data, error } = await supabaseClient
+.from("orders")
+.insert([
+{
+items: cart,
+total_price: total
+}
+])
+
+if(error){
+alert("Error placing order")
+console.log(error)
+}else{
+alert("Order placed successfully!")
+localStorage.removeItem("cart")
+cart = []
+window.location.href="billing.html"
+}
+
+}
+
+updateCart();
+
+</script>
+
+</body>
+</html>
